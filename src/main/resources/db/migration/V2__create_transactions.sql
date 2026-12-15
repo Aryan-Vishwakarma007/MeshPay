@@ -1,0 +1,20 @@
+CREATE TABLE transactions (
+  id                  BIGINT AUTO_INCREMENT PRIMARY KEY,
+  packet_hash         CHAR(64) NOT NULL,
+  sender_account_id   BIGINT NOT NULL,
+  receiver_account_id BIGINT NOT NULL,
+  amount_paise        BIGINT NOT NULL,
+  nonce               VARCHAR(64) NOT NULL,
+  status              ENUM('PROCESSING','SETTLED','REJECTED') NOT NULL,
+  reject_reason       VARCHAR(200) NULL,
+  bridge_id           VARCHAR(64) NULL,
+  signed_at           DATETIME NULL,
+  created_at          TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  settled_at          TIMESTAMP NULL,
+  CONSTRAINT uq_packet_hash UNIQUE (packet_hash),
+  CONSTRAINT uq_sender_nonce UNIQUE (sender_account_id, nonce),
+  CONSTRAINT chk_amount CHECK (amount_paise > 0),
+  CONSTRAINT chk_not_self CHECK (sender_account_id <> receiver_account_id),
+  CONSTRAINT fk_sender   FOREIGN KEY (sender_account_id)   REFERENCES accounts(id),
+  CONSTRAINT fk_receiver FOREIGN KEY (receiver_account_id) REFERENCES accounts(id)
+) ENGINE=InnoDB;
