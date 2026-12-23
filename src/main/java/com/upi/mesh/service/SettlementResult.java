@@ -9,9 +9,7 @@ public record SettlementResult(
         return new SettlementResult(SettlementOutcome.SETTLED, transactionId, null);
     }
 
-    public static SettlementResult rejected(SettlementOutcome outcome,
-                                            Long transactionId,
-                                            String reason) {
+    public static SettlementResult rejected(SettlementOutcome outcome,Long transactionId,String reason) {
         return new SettlementResult(outcome, transactionId, reason);
     }
 }
