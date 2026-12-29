@@ -97,3 +97,63 @@ The default username is `root`; change it in `application.properties` if needed.
  
 Open **http://localhost:8080**. Flyway creates the tables and seeds Alice, Bob and Charlie.
  
+## Demo flow
+ 
+1. **Send payment** to place an encrypted packet on Alice's phone.
+2. **Spread to phones** to gossip it across the mesh.
+3. **Upload from bridges**: one upload settles and the other is dropped as a duplicate.
+ 
+## API reference
+ 
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/demo/send` | Create and inject a payment packet |
+| POST | `/api/mesh/gossip` | Run one gossip round |
+| GET | `/api/mesh/state` | Packets held by each device |
+| POST | `/api/mesh/flush` | Upload packets from all bridges |
+| POST | `/api/mesh/reset` | Clear the mesh and duplicate cache |
+| POST | `/api/bridge/ingest` | Ingest a single packet |
+| GET | `/api/accounts` | List accounts and balances |
+| GET | `/api/transactions` | Last 20 transactions |
+ 
+Sample request for `/api/demo/send` (amounts are in paise):
+ 
+```json
+{ "senderUpiId": "alice@mesh", "receiverUpiId": "bob@mesh", "amountPaise": 10000 }
+```
+ 
+## Data model
+ 
+```mermaid
+erDiagram
+    ACCOUNTS ||--o{ TRANSACTIONS : sends
+    ACCOUNTS ||--o{ TRANSACTIONS : receives
+    ACCOUNTS {
+        bigint id PK
+        varchar upi_id UK
+        bigint balance_paise
+        enum status
+    }
+    TRANSACTIONS {
+        bigint id PK
+        char packet_hash UK
+        bigint sender_account_id FK
+        bigint receiver_account_id FK
+        bigint amount_paise
+        varchar nonce
+        enum status
+    }
+```
+ 
+## Tests
+ 
+Create a `upimesh_test` database, then run `./mvnw test`.
+ 
+## Limitations and roadmap
+ 
+- [ ] Sender authentication with digital signatures (senders are currently unverified)
+- [ ] Persistent server keys (a new key pair is generated on each restart)
+- [ ] Shared duplicate cache such as Redis (currently in memory)
+- [ ] Concurrency tests for the ingestion flow
+- [ ] Real device-to-device transport
+ 
